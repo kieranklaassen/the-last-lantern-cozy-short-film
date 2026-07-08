@@ -1,0 +1,25 @@
+{
+  "name": "the-last-lantern",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "The Last Lantern — a looping one-minute low-poly animated short film in Three.js, Tone.js and the Web Speech API.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "three": "^0.169.0",
+    "tone": "^15.0.4"
+  },
+  "devDependencies": {
+    "@types/three": "^0.169.0",
+    "jsdom": "^25.0.1",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.10",
+    "vitest": "^2.1.8"
+  }
+}
