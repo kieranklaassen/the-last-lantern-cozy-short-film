@@ -41,10 +41,7 @@ function boot(): void {
   const subtitles = new Subtitles(uiLayer);
 
   const music = new Music();
-  const narrator = new Narrator(new BrowserNarrationEngine(), {
-    onSpeakStart: () => music.duck(),
-    onSpeakEnd: () => music.unduck(),
-  });
+  const narrator = new Narrator(new BrowserNarrationEngine());
 
   const director = new Director({
     camera: film.camera,

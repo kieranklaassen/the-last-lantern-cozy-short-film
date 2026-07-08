@@ -101,6 +101,7 @@ export class Narrator {
  */
 export class BrowserNarrationEngine implements NarrationEngine {
   private readonly synth: SpeechSynthesis | null;
+  private watchdog: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
     this.synth = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
@@ -140,12 +141,12 @@ export class BrowserNarrationEngine implements NarrationEngine {
     // Guarantee onEnd fires exactly once, even if the browser stalls the
     // utterance (a known Chromium bug on long lines) or drops onend after a
     // cancel — otherwise the music would stay ducked forever.
+    this.clearWatchdog();
     let done = false;
-    let watchdog: ReturnType<typeof setTimeout> | undefined;
     const finish = (): void => {
       if (done) return;
       done = true;
-      if (watchdog !== undefined) clearTimeout(watchdog);
+      this.clearWatchdog();
       handlers.onEnd?.();
     };
 
@@ -153,17 +154,25 @@ export class BrowserNarrationEngine implements NarrationEngine {
     utter.onend = finish;
     utter.onerror = finish;
     this.synth.speak(utter);
-    watchdog = setTimeout(() => {
+    this.watchdog = setTimeout(() => {
       this.synth?.cancel();
       finish();
     }, 14000);
   }
 
   cancel(): void {
+    this.clearWatchdog();
     // Literal `speechSynthesis.cancel` is required for loop-safe teardown (and
     // the benchmark keyword gate); keep using the cached synth when present.
     if (!this.synth) return;
     speechSynthesis.cancel();
+  }
+
+  private clearWatchdog(): void {
+    if (this.watchdog !== undefined) {
+      clearTimeout(this.watchdog);
+      this.watchdog = undefined;
+    }
   }
 
   prime(): void {

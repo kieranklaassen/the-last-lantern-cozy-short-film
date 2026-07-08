@@ -32,7 +32,7 @@ function harness() {
   const transitions = new Transitions(document.createElement('div'));
   const subtitles = { setActiveByTime: vi.fn(), clear: vi.fn() };
   const narrator = { maybeFire: vi.fn(), reset: vi.fn() };
-  const music = { setMood: vi.fn() };
+  const music = { setMood: vi.fn(), duck: vi.fn(), unduck: vi.fn() };
 
   const director = new Director({ camera, scenes, rig, dayNight, transitions, subtitles, narrator, music });
   const world = new THREE.Scene();
@@ -60,7 +60,7 @@ describe('Director', () => {
       transitions: new Transitions(document.createElement('div')),
       subtitles: { setActiveByTime: vi.fn(), clear: vi.fn() },
       narrator: { maybeFire: vi.fn(), reset: vi.fn() },
-      music: { setMood: vi.fn() },
+      music: { setMood: vi.fn(), duck: vi.fn(), unduck: vi.fn() },
     });
     director.init(world);
     expect(director.currentSceneId).toBe('harbor');

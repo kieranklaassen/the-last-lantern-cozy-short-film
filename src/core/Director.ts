@@ -1,5 +1,14 @@
 import * as THREE from 'three';
-import { SCENES, SCENE_FADE, LOOP_FADE, sceneAt, dayNightAt, type SceneId, type SceneDef } from '../config/timeline';
+import {
+  SCENES,
+  SCENE_FADE,
+  LOOP_FADE,
+  sceneAt,
+  dayNightAt,
+  activeNarration,
+  type SceneId,
+  type SceneDef,
+} from '../config/timeline';
 import type { Shot } from './CameraRig';
 
 // --- Injected collaborators (structural interfaces; real classes fit them) ---
@@ -36,6 +45,8 @@ export interface NarratorLike {
 }
 export interface MusicLike {
   setMood(id: SceneId, dayNight: number): void;
+  duck(): void;
+  unduck(): void;
 }
 
 export interface DirectorDeps {
@@ -64,6 +75,7 @@ export class Director {
   /** While true, hold the last pre-wrap frame so the loop reset happens under black. */
   private loopFreeze = false;
   private readonly defs: Map<SceneId, SceneDef>;
+  private narrationDucked = false;
 
   constructor(deps: DirectorDeps) {
     this.d = deps;
@@ -96,6 +108,7 @@ export class Director {
       // were somehow still animating at the boundary).
       this.d.narrator.reset();
       this.d.subtitles.clear();
+      this.syncNarrationDuck(t);
       this.loopFreeze = true;
       this.d.transitions.clear();
       this.d.transitions.dip(LOOP_FADE, () => {
@@ -132,7 +145,17 @@ export class Director {
     this.d.dayNight.follow(this.d.camera.position);
 
     this.d.subtitles.setActiveByTime(t);
+    this.syncNarrationDuck(t);
     this.d.narrator.maybeFire(t);
+  }
+
+  /** Duck the music bus during authored narration cue windows (timeline-driven). */
+  private syncNarrationDuck(t: number): void {
+    const ducked = activeNarration(t) !== null;
+    if (ducked === this.narrationDucked) return;
+    this.narrationDucked = ducked;
+    if (ducked) this.d.music.duck();
+    else this.d.music.unduck();
   }
 
   // --- scene swap machinery (the cut happens under full black) --------------
