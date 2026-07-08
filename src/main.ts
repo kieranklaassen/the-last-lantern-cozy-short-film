@@ -79,9 +79,14 @@ function boot(): void {
     film.start();
   };
 
-  // A backgrounded tab can suspend the audio context; resume it on return.
+  // Keep music, narration, and the film clock aligned when the tab is backgrounded.
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) void music.resume();
+    if (document.hidden) {
+      music.pause();
+      narrator.suspend();
+    } else {
+      void music.resume();
+    }
   });
 
   new TitleScreen(filmEl, () => void start());

@@ -72,6 +72,24 @@ export class Narrator {
     }
   }
 
+  /** Pause narration while the tab is hidden; the interrupted cue may replay on return. */
+  suspend(): void {
+    const interrupted = this.speaking || this.pendingSpeak !== null;
+    this.speakEpoch++;
+    if (this.pendingSpeak !== null) {
+      clearTimeout(this.pendingSpeak);
+      this.pendingSpeak = null;
+    }
+    this.engine.cancel();
+    if (this.speaking) {
+      this.speaking = false;
+      this.hooks.onSpeakEnd?.();
+    }
+    if (interrupted && this.fired.size > 0) {
+      this.fired.delete(Math.max(...this.fired));
+    }
+  }
+
   /** Called when the film loops: clear latches and stop any in-flight speech. */
   reset(): void {
     this.fired.clear();

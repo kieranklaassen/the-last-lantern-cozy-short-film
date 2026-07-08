@@ -124,14 +124,14 @@ export class VillageScene extends Scene {
   }
 
   update(localTime: number, dayNight: number): void {
-    const t = Math.min(localTime / 13, 1);
+    const t = Math.min(localTime / 12, 1);
     this.mira.placeOnPath(this.miraPath, t);
-    this.otto.placeOnPath(this.ottoPath, Math.max(0, (localTime - 0.5) / 13));
+    this.otto.placeOnPath(this.ottoPath, Math.max(0, (localTime - 0.5) / 12));
     this.mira.update(localTime, 1);
     this.otto.update(localTime, 0.9);
 
     for (const v of this.villagers) {
-      const u = Math.min((localTime * v.speed) / 13 + v.offset, 1);
+      const u = Math.min((localTime * v.speed) / 12 + v.offset, 1);
       v.ch.placeOnPath(v.path, u);
       v.ch.update(localTime, v.speed);
     }

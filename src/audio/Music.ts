@@ -148,11 +148,19 @@ export class Music {
     }
   }
 
-  /** Resume the audio context after a backgrounded tab suspended it. */
+  /** Pause the Transport while the tab is hidden so it stays aligned with the film clock. */
+  pause(): void {
+    if (!this.started) return;
+    Tone.getTransport().pause();
+  }
+
+  /** Resume the audio context and Transport after a backgrounded tab. */
   async resume(): Promise<void> {
     if (!this.started) return;
     const ctx = Tone.getContext();
     if (ctx.state !== 'running') await ctx.resume();
+    const transport = Tone.getTransport();
+    if (transport.state === 'paused') transport.start();
   }
 
   private playLead(note: string, time: number): void {

@@ -3,7 +3,7 @@ import { Scene } from './Scene';
 import type { Shot } from '../core/CameraRig';
 import { Eases } from '../core/CameraRig';
 import { makeGround, makeRoundTree, makeHouse, makeWindmill, flatStandard } from '../world/primitives';
-import { Clouds } from '../world/effects';
+import { Clouds, Fireflies } from '../world/effects';
 import { Birds } from '../world/Birds';
 import { lampIntensity, COLORS } from '../config/palette';
 import { Character } from '../world/Character';
@@ -34,6 +34,7 @@ export class HilltopScene extends Scene {
   private windmillBlades!: THREE.Object3D;
   private clouds!: Clouds;
   private birds!: Birds;
+  private fireflies!: Fireflies;
   private mira!: Character;
   private otto!: Character;
 
@@ -90,6 +91,10 @@ export class HilltopScene extends Scene {
     this.birds = new Birds({ count: 5, center: new THREE.Vector3(-6, 12, -16), radius: 10, height: 11, color: 0x4a4036 });
     this.group.add(this.birds.group);
 
+    this.fireflies = new Fireflies(18, 12, 1.2);
+    this.fireflies.group.position.set(0, 0.8, 0);
+    this.group.add(this.fireflies.group);
+
     // The pair, resting at the crest, looking out over the island.
     const pair = this.makePair();
     this.mira = pair.mira;
@@ -108,6 +113,7 @@ export class HilltopScene extends Scene {
     this.windmillBlades.rotation.z = localTime * 0.5;
     this.clouds.update(localTime);
     this.birds.update(localTime);
+    this.fireflies.update(localTime, dayNight);
     this.applySway(localTime, 0.05);
     this.applyGlow(lampIntensity(dayNight));
   }
