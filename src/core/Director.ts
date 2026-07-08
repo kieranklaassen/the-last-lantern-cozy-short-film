@@ -87,6 +87,11 @@ export class Director {
     return this.renderedId;
   }
 
+  /** True while the loop-boundary dip holds the last pre-wrap frame under black. */
+  get isLoopFrozen(): boolean {
+    return this.loopFreeze;
+  }
+
   /** Build every scene, add it to the world, and show the opening scene. */
   init(world: THREE.Scene): void {
     for (const s of this.d.scenes) {

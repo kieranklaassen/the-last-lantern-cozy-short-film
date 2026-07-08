@@ -60,6 +60,7 @@ function boot(): void {
     director.update(t, dt, justLooped);
     overlays.update(t);
   };
+  film.shouldAdvanceClock = () => !director.isLoopFrozen;
 
   let playing = false;
   const start = async (): Promise<void> => {
@@ -84,8 +85,10 @@ function boot(): void {
     if (document.hidden) {
       music.pause();
       narrator.suspend();
+      if (playing) film.stop();
     } else {
       void music.resume();
+      if (playing) film.start();
     }
   });
 

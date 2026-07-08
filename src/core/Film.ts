@@ -17,6 +17,8 @@ export class Film {
 
   /** Called every frame with the current loop-time. Set by the composition root. */
   onUpdate: FilmUpdate | null = null;
+  /** When false, loop-time holds while dt still drives transitions. Set by the composition root. */
+  shouldAdvanceClock: (() => boolean) | null = null;
 
   private lastTime = 0;
   private running = false;
@@ -74,8 +76,15 @@ export class Film {
     this.lastTime = now;
     if (dt > this.maxDelta) dt = this.maxDelta;
 
-    const t = this.clock.advance(dt);
-    this.onUpdate?.(t, dt, this.clock.justLooped);
+    let justLooped = false;
+    if (this.shouldAdvanceClock?.() ?? true) {
+      this.clock.advance(dt);
+      justLooped = this.clock.justLooped;
+    } else {
+      this.clock.justLooped = false;
+    }
+    const t = this.clock.t;
+    this.onUpdate?.(t, dt, justLooped);
     this.renderer.render(this.scene, this.camera);
   };
 
